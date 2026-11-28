@@ -34,6 +34,7 @@ async function main() {
   // Behind an ALB / Caddy / nginx in production: trust the proxy so rate-limit
   // and protocol detection see the real client IP and https.
   app.set("trust proxy", Number(process.env.TRUST_PROXY ?? 1));
+  console.log(`[boot] trust proxy: ${app.get("trust proxy")} hop(s) (TRUST_PROXY ${process.env.TRUST_PROXY === undefined ? "unset, using default" : `= ${JSON.stringify(process.env.TRUST_PROXY)}`})`);
 
   // Request access log → journald (systemd), so 5xx/4xx rates are visible via
   // `journalctl -u sizle-api` (Caddy logs only TLS; node logged nothing before).
