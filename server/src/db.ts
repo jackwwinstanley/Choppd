@@ -72,6 +72,10 @@ async function makePostgres(): Promise<Db> {
   }
   const pool = new Pool({
     connectionString: conn, ssl, max: Number(process.env.PG_POOL_MAX || 10),
+    // Fail a query after 10s spent opening a connection (or waiting for a free
+    // one), so a database that never answers cannot hang a request. pg's default
+    // is no limit. Waking a suspended Neon compute normally takes far less.
+    connectionTimeoutMillis: 10_000,
     // Close idle connections ourselves, well before Neon's compute can suspend
     // under them (after 5 min idle by default, 1 min at the shortest setting).
     idleTimeoutMillis: 30_000,
