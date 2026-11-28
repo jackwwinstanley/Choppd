@@ -16,7 +16,8 @@
     "test:match": "tsx src/match.test.ts",
     "test:otp": "tsx src/test-otp.test.ts",
     "test:pool": "tsx src/db-pool.test.ts",
-    "test:reviewer": "tsx src/reviewer-login.test.ts"
+    "test:reviewer": "tsx src/reviewer-login.test.ts",
+    "test:server": "tsx src/server-resilience.test.ts"
   },
   "dependencies": {
     "better-sqlite3": "^11.8.1",

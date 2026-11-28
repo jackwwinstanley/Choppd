@@ -23,8 +23,11 @@ import { basketRouter } from "./basket.js";
 import { skillsRouter } from "./skills.js";
 import { adminRouter } from "./admin.js";
 import { marketingSite } from "./site.js";
+import { catchRouteErrors, describeError, installCrashHandlers } from "./errors.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+installCrashHandlers();
 
 async function main() {
   await initDb();
@@ -183,6 +186,9 @@ async function main() {
 
   app.use((_req, res) => res.status(404).json({ error: "not-found" }));
 
+  // Keep last: wraps every handler registered above, then adds the error handler.
+  catchRouteErrors(app);
+
   const PORT = Number(process.env.PORT || 8788);
   app.listen(PORT, () => {
     console.log(`Sizle API on :${PORT}  ·  db=${usingPostgres ? "postgres" : "sqlite"}  ·  CORS: ${origins.join(", ")}`);
@@ -190,6 +196,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("Fatal boot error:", err);
+  console.error(`Fatal boot error: ${describeError(err)}`);
   process.exit(1);
 });
