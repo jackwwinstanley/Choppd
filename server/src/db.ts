@@ -26,6 +26,12 @@ function toPg(sql: string): string {
 
 let dbImpl: Db;
 
+// pg sends statement_timeout as a connection startup parameter. Neon's pooled endpoint
+// (…-pooler.….neon.tech, a PgBouncer) refuses any connection that carries it
+// ("unsupported startup parameter"), so it is left out for those hosts only.
+export const statementTimeoutFor = (host: string): number | undefined =>
+  /-pooler\.(.+\.)?neon\.tech$/i.test(host) ? undefined : 15_000;
+
 async function makeSqlite(): Promise<Db> {
   const { default: Database } = await import("better-sqlite3");
   const { mkdirSync } = await import("node:fs");
@@ -70,11 +76,16 @@ async function makePostgres(): Promise<Db> {
       ? { ca: readFileSync(new URL("../certs/rds-global-bundle.pem", import.meta.url), "utf8"), rejectUnauthorized: true }
       : { rejectUnauthorized: true };
   }
+  const statement_timeout = statementTimeoutFor(host);
   const pool = new Pool({
     connectionString: conn, ssl, max: Number(process.env.PG_POOL_MAX || 10),
+    // The database server cancels any statement running longer than this
+    // (SQLSTATE 57014). It cannot help once the server or network stops
+    // answering; only a client-side query_timeout would cover that.
+    statement_timeout,
     // Fail a query after 10s spent opening a connection (or waiting for a free
-    // one), so a database that never answers cannot hang a request. pg's default
-    // is no limit. Waking a suspended Neon compute normally takes far less.
+    // one). pg's default is no limit. This does not bound a query on a connection
+    // that is already open. Waking a suspended Neon compute normally takes far less.
     connectionTimeoutMillis: 10_000,
     // Close idle connections ourselves, well before Neon's compute can suspend
     // under them (after 5 min idle by default, 1 min at the shortest setting).
@@ -84,6 +95,9 @@ async function makePostgres(): Promise<Db> {
     keepAlive: true,
     keepAliveInitialDelayMillis: 10_000,
   });
+  console.log(statement_timeout
+    ? `[db] statement_timeout: ${statement_timeout} ms`
+    : "[db] statement_timeout: NOT sent (Neon's pooled endpoint rejects it). Set it on the database role, or use the direct connection string.");
   // A connection can still die while idle (restart, failover, network blip). pg has
   // already removed it from the pool and the next query opens a new one, but an
   // 'error' event with no listener kills the process. Log code + message only:

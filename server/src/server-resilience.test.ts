@@ -223,7 +223,8 @@ setTimeout(() => { ${trigger} }, 10);
 // A boot failure follows the same rule: one line with code + message, no error object.
 const boot = runToExit([path.join(SRC, "index.ts")], { ...ENV, DATABASE_URL: `postgres://tester:${DB_PASSWORD}@db.example:notaport/choppd` });
 ok("bad DATABASE_URL: boot exits 1", boot.status === 1, boot.status);
-ok("bad DATABASE_URL: logs code + message only", boot.out.trim() === "Fatal boot error: ERR_INVALID_URL Invalid URL", boot.out);
+// pg only parses the URL on first connect, so the [db] startup line comes first. Nothing else may.
+ok("bad DATABASE_URL: logs code + message only", boot.out.trim() === "[db] statement_timeout: 15000 ms\nFatal boot error: ERR_INVALID_URL Invalid URL", boot.out);
 ok("bad DATABASE_URL: password is not printed", !boot.out.includes(DB_PASSWORD));
 
 finish();
