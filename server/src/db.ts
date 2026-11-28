@@ -151,8 +151,9 @@ export async function migrate() {
     );
     CREATE INDEX IF NOT EXISTS idx_otp_requests_email ON otp_requests(email, created_at);
 
-    -- Public landing-page WAITLIST (POST /api/waitlist/join — the only unauthenticated write).
-    -- No FK, no PII beyond the email the visitor typed; email is the PK so re-submits no-op.
+    -- Public landing-page WAITLIST signups. The route that wrote here (/api/waitlist/join) is gone;
+    -- the table and its rows are kept, and the analytics digest still counts them.
+    -- No FK, no PII beyond the email the visitor typed; email is the PK.
     CREATE TABLE IF NOT EXISTS waitlist (
       email TEXT PRIMARY KEY,
       source TEXT,

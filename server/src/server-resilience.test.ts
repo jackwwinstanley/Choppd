@@ -1,7 +1,8 @@
 /* The real server survives a failing database. Run: npm run test:server
  *
  * Boots src/index.ts against a fake Postgres (no database needed), then stops it,
- * hangs it and brings it back. Also checks which client IP the server records.
+ * hangs it and brings it back. Also checks which client IP the server uses and
+ * what the account-deletion route logs when a query fails.
  * Takes about 15s: one case waits out the pool's 10s connection timeout. */
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -37,12 +38,26 @@ const ready = msg("Z", Buffer.from("I"));
 const done = msg("C", Buffer.from("SELECT 0\0"));
 const REPLIES: Record<string, Buffer[]> = { Q: [done, ready], P: [msg("1")], B: [msg("2")], D: [msg("n")], E: [done], S: [ready] };
 let hung = false;
+// While set: the user lookup finds a row and the first DELETE fails with this error.
+let deleteError: { code: string; message: string; detail: string } | null = null;
+const int = (bytes: 2 | 4, n: number) => { const b = Buffer.alloc(bytes); b.writeIntBE(n, 0, bytes); return b; };
+const userColumns = msg("T", Buffer.concat([int(2, 1), Buffer.from("email\0"), int(4, 0), int(2, 0), int(4, 25), int(2, -1), int(4, -1), int(2, 0)]));
+const userRow = msg("D", Buffer.concat([int(2, 1), int(4, 5), Buffer.from("a@b.c")]));
+function replyFor(type: string, sql: string): Buffer[] | undefined {
+  if (deleteError && sql.startsWith("SELECT * FROM users")) {
+    if (type === "D") return [userColumns];
+    if (type === "E") return [userRow, msg("C", Buffer.from("SELECT 1\0"))];
+  }
+  if (deleteError && type === "E" && sql.startsWith("DELETE FROM cook_sessions"))
+    return [msg("E", Buffer.from(`SERROR\0C${deleteError.code}\0M${deleteError.message}\0D${deleteError.detail}\0\0`))];
+  return REPLIES[type];
+}
 const sockets = new Set<net.Socket>();
 const fakeDb = net.createServer((socket) => {
   sockets.add(socket);
   socket.on("close", () => sockets.delete(socket));
   socket.on("error", () => {});
-  let buf = Buffer.alloc(0), started = false;
+  let buf = Buffer.alloc(0), started = false, sql = "";
   socket.on("data", (data) => {
     if (hung) return;                          // accepts the TCP connection, never answers
     buf = Buffer.concat([buf, data]);
@@ -52,7 +67,9 @@ const fakeDb = net.createServer((socket) => {
       socket.write(Buffer.concat([msg("R", Buffer.alloc(4)), ready]));
     }
     while (buf.length >= 5 && buf.length > buf.readInt32BE(1)) {
-      const reply = REPLIES[String.fromCharCode(buf[0])];
+      const type = String.fromCharCode(buf[0]);
+      if (type === "P") sql = buf.toString("utf8", 5, 1 + buf.readInt32BE(1)).split("\0")[1];   // statement name, then SQL
+      const reply = replyFor(type, sql);
       buf = buf.subarray(1 + buf.readInt32BE(1));
       if (reply) socket.write(Buffer.concat(reply));
     }
@@ -100,8 +117,8 @@ async function call(method: string, route: string, body?: string, headers: Recor
     const r = await fetch(`http://127.0.0.1:${appPort}${route}`, {
       method, body, headers: { "Content-Type": "application/json", ...headers }, signal: AbortSignal.timeout(20_000),
     });
-    return { status: r.status, text: await r.text(), ms: Date.now() - t };
-  } catch (e) { return { status: 0, text: String(e), ms: Date.now() - t }; }
+    return { status: r.status, text: await r.text(), ms: Date.now() - t, remaining: r.headers.get("ratelimit-remaining") };
+  } catch (e) { return { status: 0, text: String(e), ms: Date.now() - t, remaining: null }; }
 }
 const requestCode = (email: string, headers?: Record<string, string>) => call("POST", "/api/auth/request", JSON.stringify({ email }), headers);
 const healthy = async () => alive() && (await call("GET", "/api/health")).status === 200;
@@ -149,14 +166,34 @@ hung = false;
 const after = await requestCode("after@example.com");
 ok("database back: queries succeed again, no restart", after.status === 502, after);
 
-// ── client IPs: the proxy-appended (last) address counts, not the forged first ─
-const statuses: number[] = [];
-for (let i = 0; i < 12; i++) {
-  statuses.push((await call("POST", "/api/waitlist/join", '{"email":"w@example.com"}', { "X-Forwarded-For": `10.9.9.${i}, 203.0.113.60` })).status);
+// ── account deletion: a failed query logs method, path, code and message only ──
+async function deleteAccount(error: NonNullable<typeof deleteError>) {
+  deleteError = error;
+  const from = log.length;
+  const res = await call("DELETE", "/api/me", undefined, auth);
+  await sleep(300);
+  deleteError = null;
+  return { res, lines: log.slice(from).split("\n").filter((l) => l && !l.startsWith("[req]")) };
 }
-ok("waitlist: forged first entries share one limit", statuses.join() === [...Array(10).fill(200), 429, 429].join(), statuses);
-const other = await call("POST", "/api/waitlist/join", '{"email":"w@example.com"}', { "X-Forwarded-For": "203.0.113.61" });
-ok("waitlist: a different client has its own limit", other.status === 200, other);
+const detail = `Key (email)=(${MARKER}@example.com) is still referenced.`;
+const dataError = await deleteAccount({ code: "22P02", message: `invalid input syntax for type integer: "${MARKER}"`, detail });
+ok("account delete: a failed query is a 500", dataError.res.status === 500 && dataError.res.text === '{"error":"delete-failed"}', dataError.res);
+ok("account delete: data error message is withheld",
+  dataError.lines.join("|") === "[error] DELETE /api/me -> 500 22P02 (message withheld: it can quote request data)", dataError.lines);
+const fkError = await deleteAccount({ code: "23503", message: "violates a foreign key constraint", detail });
+ok("account delete: other errors log code + message, one line, no detail",
+  fkError.lines.join("|") === "[error] DELETE /api/me -> 500 23503 violates a foreign key constraint", fkError.lines);
+
+ok("the old landing-page signup route is gone",
+  (await call("POST", "/api/waitlist/join", '{"email":"w@example.com"}')).status === 404);
+
+// ── client IPs: the proxy-appended (last) address counts, not the forged first ─
+const remaining = async (xff: string) => Number((await call("GET", "/api/health", undefined, { "X-Forwarded-For": xff })).remaining);
+const first = await remaining("10.9.9.1, 203.0.113.60");
+const second = await remaining("10.9.9.2, 203.0.113.60");
+const other = await remaining("203.0.113.61");
+ok("rate limit: forged first entries share one count", first > 0 && second === first - 1, { first, second });
+ok("rate limit: a different client has its own count", other === first, { first, other });
 await requestCode("reviewer@example.com", { "X-Forwarded-For": "6.6.6.6, 203.0.113.9" });
 await sleep(300);
 ok("reviewer audit log records the proxy-appended IP", /\[reviewer-login\].* ip=203\.0\.113\.9 /.test(log) && !log.includes("6.6.6.6"));
