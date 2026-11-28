@@ -69,13 +69,13 @@ async function main() {
       reportOnly: true,
       directives: {
         "default-src": ["'self'"],
-        "script-src": ["'self'", "https://accounts.google.com", "https://sdk.scdn.co", "https://www.youtube.com"],
+        "script-src": ["'self'", "https://accounts.google.com", "https://sdk.scdn.co"],
         "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://accounts.google.com"],
         "font-src": ["'self'", "https://fonts.gstatic.com"],
         "img-src": ["'self'", "data:", "blob:", "https:"],
         "media-src": ["'self'", "blob:", "data:"],
-        "connect-src": ["'self'", "https://accounts.google.com", "https://api.spotify.com", "https://accounts.spotify.com", "https://www.themealdb.com"],
-        "frame-src": ["https://accounts.google.com", "https://www.youtube.com", "https://sdk.scdn.co", "https://open.spotify.com"],
+        "connect-src": ["'self'", "https://accounts.google.com", "https://api.spotify.com", "https://accounts.spotify.com", "https://www.themealdb.com", "https://api.music.apple.com"],
+        "frame-src": ["https://accounts.google.com", "https://sdk.scdn.co", "https://open.spotify.com"],
         "worker-src": ["'self'", "blob:"],
         "object-src": ["'none'"],
         "base-uri": ["'self'"],
@@ -185,19 +185,8 @@ async function main() {
     console.log(`[eye] /debug/log tap ENABLED (dev/seam only) → ${eyeFile}`);
   }
 
-  // YT DOCK PILOT — the proxied player frame (/yt/frame.html) is loaded by the NATIVE shell
-  // (capacitor://localhost) in an <iframe>, which is cross-origin → helmet's default
-  // X-Frame-Options: SAMEORIGIN would BLOCK it. Scope an override to /yt/ ONLY: drop
-  // X-Frame-Options and set an enforced frame-ancestors allowlist (self + the native origins),
-  // plus frame-src youtube so the page can embed the official player. Nothing else is affected.
-  app.use("/yt", (_req, res, next) => {
-    res.removeHeader("X-Frame-Options");
-    res.setHeader("Content-Security-Policy",
-      "frame-ancestors 'self' capacitor://localhost ionic://localhost; " +
-      "frame-src https://www.youtube.com https://www.youtube-nocookie.com; " +
-      "img-src 'self' https://i.ytimg.com data:;");
-    next();
-  });
+  // (YT DOCK PILOT removed 2026-07-15 — the /yt frame carve-out that dropped X-Frame-Options is gone;
+  // SAMEORIGIN is restored everywhere. No more proxied YouTube embed.)
 
   // Optionally serve the web client (mvp/) from this same origin — simplest TLS,
   // no CORS. Enable with SERVE_CLIENT=true; override the path with CLIENT_DIR.
