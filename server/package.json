@@ -15,6 +15,7 @@
     "serve:dist": "node dist/index.js",
     "test:match": "tsx src/match.test.ts",
     "test:otp": "tsx src/test-otp.test.ts",
+    "test:pool": "tsx src/db-pool.test.ts",
     "test:reviewer": "tsx src/reviewer-login.test.ts"
   },
   "dependencies": {

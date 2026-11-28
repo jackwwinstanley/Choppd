@@ -70,7 +70,23 @@ async function makePostgres(): Promise<Db> {
       ? { ca: readFileSync(new URL("../certs/rds-global-bundle.pem", import.meta.url), "utf8"), rejectUnauthorized: true }
       : { rejectUnauthorized: true };
   }
-  const pool = new Pool({ connectionString: conn, ssl, max: Number(process.env.PG_POOL_MAX || 10) });
+  const pool = new Pool({
+    connectionString: conn, ssl, max: Number(process.env.PG_POOL_MAX || 10),
+    // Close idle connections ourselves, well before Neon's compute can suspend
+    // under them (after 5 min idle by default, 1 min at the shortest setting).
+    idleTimeoutMillis: 30_000,
+    // TCP keep-alive probes on quiet sockets, so NAT/proxies are less likely to
+    // drop them and a dead peer gets noticed.
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10_000,
+  });
+  // A connection can still die while idle (restart, failover, network blip). pg has
+  // already removed it from the pool and the next query opens a new one, but an
+  // 'error' event with no listener kills the process. Log code + message only:
+  // pg attaches err.client (the whole connection object) to this error.
+  pool.on("error", (err: any) => {
+    console.error(`[db] idle Postgres connection dropped, pool will reconnect: ${err?.code || "no-code"} ${err?.message}`);
+  });
   return {
     async all(sql, params = []) { return (await pool.query(toPg(sql), params)).rows; },
     async get(sql, params = []) { return (await pool.query(toPg(sql), params)).rows[0]; },
