@@ -6,6 +6,7 @@
  * HTTP server with production hardening (helmet, auth rate-limit, trust proxy).
  */
 import "dotenv/config";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
@@ -21,6 +22,7 @@ import { receiptsRouter } from "./receipts.js";
 import { basketRouter } from "./basket.js";
 import { skillsRouter } from "./skills.js";
 import { adminRouter } from "./admin.js";
+import { marketingSite } from "./site.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -47,6 +49,12 @@ async function main() {
     });
     next();
   });
+
+  // Landing page + privacy policy from deploy/site/ (what Caddy served from disk).
+  // Must stay above helmet/CORS and above the SERVE_CLIENT static + SPA catch-all.
+  const siteDir = path.resolve(__dirname, "../../deploy/site");
+  if (fs.existsSync(path.join(siteDir, "index.html"))) app.use(marketingSite(siteDir));
+  else console.warn(`[site] ${siteDir} not found: landing page and /privacy are NOT being served from disk`);
 
   // helmet adds standard security headers.
   // CSP ships REPORT-ONLY (never enforcing yet — the innerHTML-heavy client
