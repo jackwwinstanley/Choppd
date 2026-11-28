@@ -118,6 +118,8 @@ api.post("/visit", async (req, res) => {
 // Deliberately NO requireAuth (allowlisted in security-audit.ts PUBLIC_OK). Validates + normalizes the
 // email, light per-IP rate limit (the one open write), INSERT ... ON CONFLICT DO NOTHING, and ALWAYS
 // returns {ok:true} on valid input — a duplicate is indistinguishable from a fresh insert (no enumeration).
+// NOTE: path is /waitlist/JOIN, not /waitlist — /api/waitlist is already the (auth'd) PREMIUM waitlist
+// in limits.ts, mounted before this router. This is the public landing-page signup.
 const WL_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const wlHits = new Map<string, number[]>();          // ip -> recent request epoch-ms (in-memory; box is single-process)
 const WL_WINDOW_MS = 60_000, WL_MAX = 10;            // 10 requests / minute / IP
@@ -129,8 +131,6 @@ function wlRateLimited(ip: string): boolean {
   if (wlHits.size > 5000) for (const [k, v] of wlHits) if (!v.some((t) => now - t < WL_WINDOW_MS)) wlHits.delete(k);   // opportunistic prune
   return arr.length > WL_MAX;
 }
-// NOTE: path is /waitlist/JOIN, not /waitlist — /api/waitlist is already the (auth'd) PREMIUM
-// waitlist in limits.ts, mounted before this router. This is the public landing-page signup.
 api.post("/waitlist/join", async (req, res) => {
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.socket.remoteAddress || "unknown";
   if (wlRateLimited(ip)) return res.status(429).json({ error: "rate-limited" });
@@ -259,12 +259,11 @@ api.put("/me", requireAuth, async (req: AuthedRequest, res) => {
 // ---- delete account (hard delete, self-service) ----
 // Identity comes ONLY from the verified JWT (req.userId) — nothing from the body,
 // so a user can only ever delete themselves. Personal data (users row incl. the
-// google_sub OAuth linkage, cook_sessions, cook_state, receipt_ledger, basket,
-// skill_events, pending auth_codes + otp_requests) is hard-deleted; aggregate analytics rows
-// (events / app_visits / logins) are ANONYMIZED instead — identity nulled/scrubbed,
-// counts preserved — so AARRR/MAU metrics stay intact. FK order: cook_sessions +
-// cook_state + receipt_ledger + basket + skill_events reference users, so children
-// go first. Wrapped in a transaction so a mid-way failure can't leave a half-deleted account.
+// google_sub OAuth linkage, cook_sessions, pending auth_codes) is hard-deleted;
+// aggregate analytics rows (events / app_visits / logins) are ANONYMIZED instead
+// — identity nulled/scrubbed, counts preserved — so AARRR/MAU metrics stay intact.
+// FK order: cook_sessions references users, so children go first. Wrapped in a
+// transaction so a mid-way failure can't leave a half-deleted account.
 api.delete("/me", requireAuth, async (req: AuthedRequest, res) => {
   const uid = req.userId!;
   const u = await findUser(uid);
@@ -288,7 +287,6 @@ api.delete("/me", requireAuth, async (req: AuthedRequest, res) => {
     await db.run("UPDATE recipe_requests SET user_id = NULL WHERE user_id = ?", [uid]);              // recipe requests: same anonymize pattern
     await db.run("DELETE FROM concept_requests WHERE user_id = ?", [uid]);                           // Instagram handles + messages = personal contact data → FULL row delete
     await db.run("DELETE FROM auth_codes WHERE email = ?", [u.email]);                               // pending OTPs
-    await db.run("DELETE FROM otp_requests WHERE email = ?", [u.email]);                             // resend-throttle log holds the email — sweep it too (else it lingers up to the 2h prune window)
     await db.run("DELETE FROM users WHERE id = ?", [uid]);                                           // identity + google_sub
     await db.run("COMMIT");
   } catch (e) {
@@ -570,21 +568,6 @@ api.get("/recipes/:id", async (req, res) => {
   if (!LIBRARY_VISIBLE && !Number(row.is_music_sync)) return res.status(404).json({ error: "not-available" });
   const o = safeParse<any>(row.data_json, {});
   o.isMusicSync = !!Number(row.is_music_sync);
-  // VIDEO-MATCH: attach ONLY the wired steps of a non-dead match → the client
-  // renders a "Watch this moment" button on those steps only. Dead matches
-  // (nightly health check) are excluded, so their buttons un-render for free.
-  try {
-    const vm = (await db.get(
-      "SELECT video_id, video_title, channel, steps_json FROM video_matches WHERE recipe_id = ? AND status <> 'dead'",
-      [String(req.params.id)]
-    )) as { video_id: string; video_title: string; channel: string; steps_json: string } | undefined;
-    if (vm && vm.video_id) {
-      const steps = safeParse<any[]>(vm.steps_json, []);
-      const wired: Record<number, number> = {};
-      for (const s of steps) if (s && s.wired && typeof s.video_ts === "number") wired[s.step_index] = s.video_ts;
-      if (Object.keys(wired).length) o.videoMatch = { videoId: vm.video_id, title: vm.video_title, channel: vm.channel, steps: wired };
-    }
-  } catch { /* a missing match or query error must never break the recipe */ }
   res.json({ recipe: o });
 });
 

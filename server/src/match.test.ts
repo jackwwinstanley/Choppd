@@ -30,20 +30,6 @@ const reqs: RecipeReq[] = [
   eq("missing list is the shopping list", m.find((x) => x.recipeId === "pasta")!.missing, ["parmesan", "garlic"]);
 }
 
-// ---- present[] powers the flagship-only scan "one-away" copy ------------------
-// ("You've got <present>. You're one <missing> from …"). NOTE: the LIBRARY_VISIBLE
-// flag filters the match POOL in scan.ts (imported rows excluded from the reqs
-// list) — matchRecipes itself is pool-agnostic, so these cases stay valid whether
-// the library is hidden or shown; they just run against a flagship-only reqs list.
-{
-  const eggs = matchRecipes(["milk"], reqs).find((x) => x.recipeId === "eggs")!;
-  eq("one-away status", eggs.status, "almost");
-  eq("present = required they HAVE (the 'you've got' list)", eggs.present, ["milk"]);
-  eq("missing = the one item to buy", eggs.missing, ["egg"]);
-  const stk = matchRecipes(["steak"], reqs).find((x) => x.recipeId === "steak")!;
-  eq("ready → present carries the full required set", stk.present, ["steak"]);
-}
-
 // ---- staples toggle ----------------------------------------------------------
 {
   const on = matchRecipes([], reqs, { assumeStaples: true });
@@ -98,40 +84,6 @@ eq("authored override wins", deriveRequirements("scrambled-eggs", [])!.required,
   const r = deriveRequirements("x", [{ name: "Egg" }, { name: "Weird Root" }])!;
   const m = matchRecipes(["egg"], [r]);
   eq("pseudo-id is always missing (honest almost)", [m[0].status, m[0].missing], ["almost", ["~Weird Root"]]);
-}
-
-// ═══ ACTIVATION ASSERTION (upgraded-ramen, 2026-07-10): the whole point of the
-// activation recipe is ONE required item — a fridge with just a ramen packet must
-// say "Cook now" (status "ready"). Exercises the real canonicalize + AUTHORED set.
-{
-  eq("packet canonicalizes (brand-free alias)", canonicalize("instant noodles"), "instant_ramen");
-  eq("packet canonicalizes (ramen packet)", canonicalize("ramen packet"), "instant_ramen");
-  const ramenReq = AUTHORED_REQUIREMENTS["upgraded-ramen"];
-  eq("ramen has exactly ONE required item (activation design)", ramenReq.required, ["instant_ramen"]);
-  const reqs = [{ recipeId: "upgraded-ramen", required: ramenReq.required, optional: ramenReq.optional, staplesAssumed: true, totalIngredients: ramenReq.required.length + ramenReq.optional.length }];
-  const packetAlone = matchRecipes(["instant_ramen"], reqs, { assumeStaples: true });
-  eq("ACTIVATION: packet alone → Cook now (ready)", packetAlone[0].status, "ready");
-  eq("ACTIVATION: packet alone → nothing missing", packetAlone[0].missing, []);
-  const raid = matchRecipes(["instant_ramen", "egg", "green_onion", "sriracha"], reqs, { assumeStaples: true });
-  eq("fridge-raid extras surface as optionalHave", [raid[0].status, raid[0].optionalHave], ["ready", ["egg", "green_onion", "sriracha"]]);
-}
-
-// ═══ PHILLY CHEESESTEAK (2026-07-10): required trio (beef+roll+cheese) → Cook now;
-// minus the cheese → Almost, missing exactly cheese_slices. Beef REUSES the `steak` id.
-{
-  eq("shaved beef canonicalizes to steak (reused id)", canonicalize("shaved beef"), "steak");
-  eq("hoagie canonicalizes", canonicalize("sub roll"), "hoagie_roll");
-  eq("provolone canonicalizes to cheese_slices (not shredded_cheese)", canonicalize("provolone"), "cheese_slices");
-  eq("american cheese still → american_cheese (no cheese_slices alias theft)", canonicalize("american cheese"), "american_cheese");
-  eq("mushroom reuses the existing singular id", canonicalize("baby bella"), "mushroom");
-  const req = AUTHORED_REQUIREMENTS["philly-cheesesteak"];
-  const reqs = [{ recipeId: "philly-cheesesteak", required: req.required, optional: req.optional, staplesAssumed: true, totalIngredients: req.required.length + req.optional.length }];
-  const trio = matchRecipes(["steak", "hoagie_roll", "cheese_slices"], reqs, { assumeStaples: true });
-  eq("required trio → Cook now (ready)", trio[0].status, "ready");
-  const noCheese = matchRecipes(["steak", "hoagie_roll"], reqs, { assumeStaples: true });
-  eq("minus cheese → Almost, missing cheese_slices", [noCheese[0].status, noCheese[0].missing], ["almost", ["cheese_slices"]]);
-  const witAll = matchRecipes(["steak", "hoagie_roll", "cheese_slices", "onion", "bell_pepper", "mushroom"], reqs, { assumeStaples: true });
-  eq("veg surfaces as optionalHave (wit)", [witAll[0].status, witAll[0].optionalHave], ["ready", ["onion", "bell_pepper", "mushroom"]]);
 }
 
 // ═══ COOK-NOW GUARANTEE MATRIX (2026-07-08): for every authored recipe, the

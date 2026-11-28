@@ -123,8 +123,7 @@ export async function migrate() {
     );
     CREATE INDEX IF NOT EXISTS idx_otp_requests_email ON otp_requests(email, created_at);
 
-    -- Public landing-page WAITLIST (POST /api/waitlist/join — the only unauthenticated write;
-    -- /api/waitlist itself is the auth'd PREMIUM waitlist in limits.ts, hence the /join suffix).
+    -- Public landing-page WAITLIST (POST /api/waitlist/join — the only unauthenticated write).
     -- No FK, no PII beyond the email the visitor typed; email is the PK so re-submits no-op.
     CREATE TABLE IF NOT EXISTS waitlist (
       email TEXT PRIMARY KEY,
@@ -153,7 +152,7 @@ export async function migrate() {
     -- a column so a reader can branch without parsing. started_at + updated_at are
     -- SERVER-authoritative (updated_at drives the 6h resume window + "left X ago").
     -- Holds recipe/step data only (no PII); hard-deleted with the account, like
-    -- cook_sessions. Deliberately NOT near the video_matches block (deploy strip).
+    -- cook_sessions.
     CREATE TABLE IF NOT EXISTS cook_state (
       user_id TEXT PRIMARY KEY REFERENCES users(id),
       recipe_id TEXT NOT NULL,
@@ -167,9 +166,8 @@ export async function migrate() {
 
     -- MONEY RECEIPT ledger (the running savings tab). APPEND-ONLY: one row per
     -- COMPLETED cook, storing the enemy/ingredient prices AS OF that cook (cents,
-    -- integer — no float money). The tab is SUM(save_cents); rows are never updated
-    -- or retroactively adjusted (a later price correction applies forward only —
-    -- old rows stand). save_cents is always >= 0 (a scoreboard only counts wins).
+    -- integer). The tab is SUM(save_cents); rows are never updated or retroactively
+    -- adjusted (a later correction applies forward only). save_cents >= 0 always.
     -- Account-keyed; hard-deleted with the account, like cook_sessions/cook_state.
     CREATE TABLE IF NOT EXISTS receipt_ledger (
       id TEXT PRIMARY KEY,
@@ -185,10 +183,9 @@ export async function migrate() {
 
     -- GROCERY REVERSE-SCAN starter basket. ONE active basket per account (PK =
     -- user_id, upsert). items_json carries the checklist WITH per-item checked state
-    -- (survives navigation/reload — he's in the aisle); dedupe_json is the scan-owned
-    -- id snapshot the basket was generated against. Versioned (schema_version) so iOS
-    -- inherits the contract. No prices stored server-side — the basket is a checklist,
-    -- not commerce (§not-build). Hard-deleted with the account.
+    -- (survives navigation/reload); dedupe_json is the scan-owned id snapshot the
+    -- basket was generated against. Versioned. No prices stored (checklist, not
+    -- commerce). Hard-deleted with the account.
     CREATE TABLE IF NOT EXISTS basket (
       user_id TEXT PRIMARY KEY REFERENCES users(id),
       week_id TEXT NOT NULL,
@@ -204,8 +201,8 @@ export async function migrate() {
     -- server-side from skills-map.ts (anti-tamper). gate_confirmed stores the
     -- credit-rule-2 fact per row; states/thresholds are recomputed at read so
     -- calibration never rewrites history (the receipt forward-only discipline).
-    -- Account-keyed; hard-deleted with the account. Deliberately near basket,
-    -- FAR from the video_matches block (deploy-strip discipline).
+    -- Account-keyed; hard-deleted with the account. Sits near basket, far from
+    -- other feature blocks (deploy-strip discipline).
     CREATE TABLE IF NOT EXISTS skill_events (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES users(id),
@@ -369,28 +366,6 @@ export async function migrate() {
       show_cook_count INTEGER NOT NULL DEFAULT 0
     );
 
-    -- VIDEO-MATCH pipeline (tools/video-match.mjs): one row per imported/guided
-    -- recipe, mapping its steps to timestamps in an OFFICIAL YouTube embed.
-    -- steps_json = ordered [{ step_index, video_ts, confidence, method_conflict,
-    -- note, wired }]; only wired=1 steps surface a "Watch this moment" button.
-    -- steps_fingerprint = hash of the recipe's step texts at match time, so the
-    -- nightly health check can detect a re-import that shifted step indices and
-    -- invalidate a stale map. status: pilot | approved | review | dead.
-    -- Deletion-irrelevant: no user data — never touched by account deletion.
-    CREATE TABLE IF NOT EXISTS video_matches (
-      recipe_id TEXT PRIMARY KEY,
-      video_id TEXT,
-      video_title TEXT,
-      channel TEXT,
-      view_count INTEGER,
-      seed_source TEXT,           -- 'themealdb-link' | 'search' | 'manual-override'
-      status TEXT NOT NULL DEFAULT 'review',
-      steps_json TEXT NOT NULL DEFAULT '[]',
-      steps_fingerprint TEXT,
-      review_note TEXT,
-      matched_at TEXT NOT NULL
-    );
-    CREATE INDEX IF NOT EXISTS idx_video_matches_status ON video_matches(status);
   `);
   // Evolve pre-existing databases: CREATE TABLE IF NOT EXISTS won't add new
   // columns to a table created by an older schema. These are idempotent on both
