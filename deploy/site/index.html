@@ -1,323 +1,669 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Choppd — This is what you open instead of the takeout app</title>
-<meta name="description" content="Voice-guided cooking for people who can't cook. $6 meals that come out right the first time. Join the first 500.">
-<meta name="theme-color" content="#0B0B0F">
-<!-- Social share card -->
-<meta property="og:title" content="Choppd — what you open instead of the takeout app">
-<meta property="og:description" content="Voice-guided cooking for people who can't cook. $6 meals that come out right the first time. Join the first 500.">
-<meta property="og:url" content="https://getchoppd.app/">
-<meta property="og:type" content="website">
-<meta property="og:image" content="https://getchoppd.app/site-assets/og-card.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Choppd — what you open instead of the takeout app">
-<meta name="twitter:description" content="Voice-guided cooking for people who can't cook. $6 meals that come out right the first time. Join the first 500.">
-<meta name="twitter:image" content="https://getchoppd.app/site-assets/og-card.png">
-<link rel="icon" href="/site-assets/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-  body{background:#0B0B0F;color:#F2EFE7;font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-  a{color:#FE5D26;text-decoration:none}
-  a:hover{color:#ff794b}
-  ::selection{background:#FE5D26;color:#0B0B0F}
-  input,button{font-family:inherit}
-  button{font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0}
-  .hidden{display:none !important}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choppd — This is what you open instead of the takeout app</title>
+  <meta name="description"
+    content="Voice-guided cooking for people who can't cook. $6 meals that come out right the first time. Join the first 500.">
+  <meta name="theme-color" content="#0B0B0F">
+  <!-- iOS Smart App Banner: shows an install prompt at the top of Safari automatically -->
+  <meta name="apple-itunes-app" content="app-id=6790665340">
+  <!-- Social share card -->
+  <meta property="og:title" content="Choppd — what you open instead of the takeout app">
+  <meta property="og:description"
+    content="Voice-guided cooking for people who can't cook. $6 meals that come out right the first time. Join the first 500.">
+  <meta property="og:url" content="https://getchoppd.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://getchoppd.app/site-assets/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Choppd — what you open instead of the takeout app">
+  <meta name="twitter:description"
+    content="Voice-guided cooking for people who can't cook. $6 meals that come out right the first time. Join the first 500.">
+  <meta name="twitter:image" content="https://getchoppd.app/site-assets/og-card.png">
+  <link rel="icon" href="/site-assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
 
-  /* film grain */
-  .grain{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.06;mix-blend-mode:overlay;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth
+    }
 
-  .wrap{width:100%;max-width:1120px;margin:0 auto}
-  .section{padding:clamp(64px,8vw,96px) clamp(20px,6vw,64px)}
-  .rule{border-top:1px solid rgba(242,239,231,.09)}
-  h1,h2,h3,.display{font-family:'Instrument Sans',system-ui,sans-serif;font-weight:700;letter-spacing:-.03em}
+    body {
+      background: #0B0B0F;
+      color: #F2EFE7;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden
+    }
 
-  .cta{background:#FE5D26;color:#0B0B0F;font-family:'Instrument Sans',system-ui,sans-serif;font-weight:700;
-    font-size:1.12rem;letter-spacing:-.01em;border:none;border-radius:11px;padding:17px 30px;min-height:56px;cursor:pointer;transition:background .15s ease}
-  .cta:hover{background:#ff6f3c}
-  .cta:disabled{opacity:.6;cursor:default}
+    a {
+      color: #FE5D26;
+      text-decoration: none
+    }
 
-  /* hero */
-  .hero{min-height:100svh;display:flex;flex-direction:column;padding:26px clamp(20px,6vw,64px) 30px}
-  .hero .wrap{flex:1;display:flex;flex-direction:column}
-  .brand{display:flex;align-items:center;gap:10px;align-self:flex-start}
-  .brand .mark{height:26px;width:26px;display:block}
-  .brand .word{height:19px;width:auto;display:block}
-  .hero-body{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:720px;padding:clamp(28px,6vh,56px) 0}
-  h1{font-size:clamp(3.4rem,15.5vw,6.6rem);line-height:.92;letter-spacing:-.035em;text-wrap:balance;margin-bottom:clamp(20px,3.5vh,30px)}
-  .subhead{font-family:'Instrument Sans',system-ui,sans-serif;font-weight:700;font-size:clamp(1.35rem,5.5vw,2.1rem);
-    line-height:1.08;letter-spacing:-.02em;margin-bottom:clamp(22px,3.5vh,28px);text-wrap:balance}
-  .lede{font-size:clamp(1rem,4.2vw,1.2rem);line-height:1.5;color:rgba(242,239,231,.62);max-width:30em;margin-bottom:clamp(30px,5vh,44px)}
-  .scrollhint{height:22px;display:flex;align-items:flex-start;padding-left:4px}
-  .scrollhint i{width:11px;height:11px;border-right:1.5px solid rgba(242,239,231,.4);border-bottom:1.5px solid rgba(242,239,231,.4);
-    transform:rotate(45deg);animation:scrollHint 2.2s ease-in-out infinite}
-  @keyframes scrollHint{0%,100%{transform:rotate(45deg) translate(0,0);opacity:.45}50%{transform:rotate(45deg) translate(4px,4px);opacity:.85}}
-  @keyframes stickUp{from{transform:translateY(120%)}to{transform:translateY(0)}}
+    a:hover {
+      color: #ff794b
+    }
 
-  /* proof strip */
-  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-  figure.proof{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#141419}
-  figure.proof img{width:100%;height:100%;object-fit:cover;display:block}
-  figure.proof figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 18px 16px;pointer-events:none;
-    background:linear-gradient(to top,rgba(11,11,15,.92) 0%,rgba(11,11,15,.55) 55%,transparent 100%)}
-  .price{font-family:'Instrument Sans',system-ui,sans-serif;font-weight:700;font-size:2.6rem;line-height:1;letter-spacing:-.03em}
-  .was{margin-top:6px;font-size:1rem;color:rgba(242,239,231,.45);text-decoration:line-through}
-  .dish{margin-top:7px;font-size:.92rem;color:rgba(242,239,231,.72);letter-spacing:.01em}
+    ::selection {
+      background: #FE5D26;
+      color: #0B0B0F
+    }
 
-  /* three promises */
-  .promises{gap:clamp(24px,4vw,48px);align-items:start}
-  .promises h3{font-size:clamp(1.05rem,2vw,1.55rem);line-height:1.1;letter-spacing:-.02em;margin-bottom:12px}
-  .promises p{font-size:1.05rem;line-height:1.5;color:rgba(242,239,231,.6);max-width:22em}
+    input,
+    button {
+      font-family: inherit
+    }
 
-  /* objection */
-  .quote{font-family:'Instrument Sans',system-ui,sans-serif;font-weight:700;font-size:clamp(2.4rem,10vw,4.2rem);
-    line-height:.98;letter-spacing:-.035em;margin-bottom:clamp(20px,4vh,30px);text-wrap:balance;max-width:14em}
-  .quote-sub{font-size:clamp(1.1rem,4.6vw,1.4rem);line-height:1.5;color:rgba(242,239,231,.66);max-width:26em}
+    button {
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "clig" 0
+    }
 
-  /* product */
-  .product{display:flex;flex-wrap:wrap;gap:clamp(40px,6vw,72px);align-items:center}
-  .phone{flex:0 1 300px;min-width:230px;aspect-ratio:9/19.5;border-radius:24px;overflow:hidden;background:#141419;border:1px solid rgba(242,239,231,.1)}
-  .phone img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
-  .product-copy{flex:1 1 320px}
-  .product-copy h2{font-size:clamp(2rem,8vw,3rem);line-height:1;margin-bottom:clamp(24px,4vh,34px);text-wrap:balance}
-  .product-copy p{font-size:clamp(1.05rem,4.4vw,1.25rem);line-height:1.45;color:rgba(242,239,231,.66)}
-  .product-copy .rows{display:flex;flex-direction:column;gap:14px}
+    .hidden {
+      display: none !important
+    }
 
-  /* final CTA */
-  #signup h2{font-size:clamp(2.6rem,11vw,4rem);line-height:.98;letter-spacing:-.035em;margin-bottom:16px;text-wrap:balance;max-width:12em}
-  form{display:flex;flex-wrap:wrap;gap:12px;max-width:520px}
-  form input{flex:1 1 240px;min-height:56px;background:#141419;border:1px solid rgba(242,239,231,.16);border-radius:11px;
-    color:#F2EFE7;font-size:1.08rem;padding:0 18px;outline:none}
-  form input:focus{border-color:#FE5D26}
-  form button{flex:0 0 auto;padding:0 26px;font-size:1.08rem}
-  .done{font-family:'Instrument Sans',system-ui,sans-serif;font-weight:700;font-size:1.35rem;letter-spacing:-.01em;color:#FE5D26;padding:22px 0}
-  .err{margin-top:12px;font-size:.95rem;color:#ff8a6a}
+    /* film grain */
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: .06;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
+    }
 
-  /* footer */
-  footer{padding:clamp(36px,5vw,52px) clamp(20px,6vw,64px) calc(clamp(36px,5vw,52px) + env(safe-area-inset-bottom))}
-  .foot{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;font-size:.95rem;color:rgba(242,239,231,.5)}
-  .foot a{color:rgba(242,239,231,.7)}
-  .foot .copy{margin-left:auto}
+    .wrap {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto
+    }
 
-  /* sticky CTA */
-  #sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:12px clamp(16px,5vw,24px) calc(14px + env(safe-area-inset-bottom));
-    background:linear-gradient(to top,#0B0B0F 62%,rgba(11,11,15,0));animation:stickUp .28s cubic-bezier(.2,.8,.2,1)}
-  #sticky button{width:100%;border-radius:12px;padding:16px}
+    .section {
+      padding: clamp(64px, 8vw, 96px) clamp(20px, 6vw, 64px)
+    }
 
-  @media (max-width:700px){.grid3{grid-template-columns:1fr}}
-  @media (prefers-reduced-motion:reduce){*{animation:none !important;scroll-behavior:auto !important}}
-</style>
+    .rule {
+      border-top: 1px solid rgba(242, 239, 231, .09)
+    }
+
+    h1,
+    h2,
+    h3,
+    .display {
+      font-family: 'Instrument Sans', system-ui, sans-serif;
+      font-weight: 700;
+      letter-spacing: -.03em
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #FE5D26;
+      color: #0B0B0F;
+      font-family: 'Instrument Sans', system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 1.12rem;
+      letter-spacing: -.01em;
+      border: none;
+      border-radius: 11px;
+      padding: 17px 30px;
+      min-height: 56px;
+      cursor: pointer;
+      transition: background .15s ease
+    }
+
+    .cta:hover {
+      background: #ff6f3c
+    }
+
+    .cta:disabled {
+      opacity: .6;
+      cursor: default
+    }
+
+    /* hero */
+    .hero {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      padding: 26px clamp(20px, 6vw, 64px) 30px
+    }
+
+    .hero .wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      align-self: flex-start
+    }
+
+    .brand .mark {
+      height: 26px;
+      width: 26px;
+      display: block
+    }
+
+    .brand .word {
+      height: 19px;
+      width: auto;
+      display: block
+    }
+
+    .hero-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 720px;
+      padding: clamp(28px, 6vh, 56px) 0
+    }
+
+    h1 {
+      font-size: clamp(3.4rem, 15.5vw, 6.6rem);
+      line-height: .92;
+      letter-spacing: -.035em;
+      text-wrap: balance;
+      margin-bottom: clamp(20px, 3.5vh, 30px)
+    }
+
+    .subhead {
+      font-family: 'Instrument Sans', system-ui, sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.35rem, 5.5vw, 2.1rem);
+      line-height: 1.08;
+      letter-spacing: -.02em;
+      margin-bottom: clamp(22px, 3.5vh, 28px);
+      text-wrap: balance
+    }
+
+    .lede {
+      font-size: clamp(1rem, 4.2vw, 1.2rem);
+      line-height: 1.5;
+      color: rgba(242, 239, 231, .62);
+      max-width: 30em;
+      margin-bottom: clamp(30px, 5vh, 44px)
+    }
+
+    .scrollhint {
+      height: 22px;
+      display: flex;
+      align-items: flex-start;
+      padding-left: 4px
+    }
+
+    .scrollhint i {
+      width: 11px;
+      height: 11px;
+      border-right: 1.5px solid rgba(242, 239, 231, .4);
+      border-bottom: 1.5px solid rgba(242, 239, 231, .4);
+      transform: rotate(45deg);
+      animation: scrollHint 2.2s ease-in-out infinite
+    }
+
+    @keyframes scrollHint {
+
+      0%,
+      100% {
+        transform: rotate(45deg) translate(0, 0);
+        opacity: .45
+      }
+
+      50% {
+        transform: rotate(45deg) translate(4px, 4px);
+        opacity: .85
+      }
+    }
+
+    @keyframes stickUp {
+      from {
+        transform: translateY(120%)
+      }
+
+      to {
+        transform: translateY(0)
+      }
+    }
+
+    /* proof strip */
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px
+    }
+
+    figure.proof {
+      position: relative;
+      aspect-ratio: 4/5;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #141419
+    }
+
+    figure.proof img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block
+    }
+
+    figure.proof figcaption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 22px 18px 16px;
+      pointer-events: none;
+      background: linear-gradient(to top, rgba(11, 11, 15, .92) 0%, rgba(11, 11, 15, .55) 55%, transparent 100%)
+    }
+
+    .price {
+      font-family: 'Instrument Sans', system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 2.6rem;
+      line-height: 1;
+      letter-spacing: -.03em
+    }
+
+    .was {
+      margin-top: 6px;
+      font-size: 1rem;
+      color: rgba(242, 239, 231, .45);
+      text-decoration: line-through
+    }
+
+    .dish {
+      margin-top: 7px;
+      font-size: .92rem;
+      color: rgba(242, 239, 231, .72);
+      letter-spacing: .01em
+    }
+
+    /* three promises */
+    .promises {
+      gap: clamp(24px, 4vw, 48px);
+      align-items: start
+    }
+
+    .promises h3 {
+      font-size: clamp(1.05rem, 2vw, 1.55rem);
+      line-height: 1.1;
+      letter-spacing: -.02em;
+      margin-bottom: 12px
+    }
+
+    .promises p {
+      font-size: 1.05rem;
+      line-height: 1.5;
+      color: rgba(242, 239, 231, .6);
+      max-width: 22em
+    }
+
+    /* objection */
+    .quote {
+      font-family: 'Instrument Sans', system-ui, sans-serif;
+      font-weight: 700;
+      font-size: clamp(2.4rem, 10vw, 4.2rem);
+      line-height: .98;
+      letter-spacing: -.035em;
+      margin-bottom: clamp(20px, 4vh, 30px);
+      text-wrap: balance;
+      max-width: 14em
+    }
+
+    .quote-sub {
+      font-size: clamp(1.1rem, 4.6vw, 1.4rem);
+      line-height: 1.5;
+      color: rgba(242, 239, 231, .66);
+      max-width: 26em
+    }
+
+    /* product */
+    .product {
+      display: flex;
+      flex-wrap: wrap;
+      gap: clamp(40px, 6vw, 72px);
+      align-items: center
+    }
+
+    .phone {
+      flex: 0 1 300px;
+      min-width: 230px;
+      aspect-ratio: 9/19.5;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #141419;
+      border: 1px solid rgba(242, 239, 231, .1)
+    }
+
+    .phone img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block
+    }
+
+    .product-copy {
+      flex: 1 1 320px
+    }
+
+    .product-copy h2 {
+      font-size: clamp(2rem, 8vw, 3rem);
+      line-height: 1;
+      margin-bottom: clamp(24px, 4vh, 34px);
+      text-wrap: balance
+    }
+
+    .product-copy p {
+      font-size: clamp(1.05rem, 4.4vw, 1.25rem);
+      line-height: 1.45;
+      color: rgba(242, 239, 231, .66)
+    }
+
+    .product-copy .rows {
+      display: flex;
+      flex-direction: column;
+      gap: 14px
+    }
+
+    /* final CTA */
+    #signup h2 {
+      font-size: clamp(2.6rem, 11vw, 4rem);
+      line-height: .98;
+      letter-spacing: -.035em;
+      margin-bottom: 16px;
+      text-wrap: balance;
+      max-width: 12em
+    }
+
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      max-width: 520px
+    }
+
+    form input {
+      flex: 1 1 240px;
+      min-height: 56px;
+      background: #141419;
+      border: 1px solid rgba(242, 239, 231, .16);
+      border-radius: 11px;
+      color: #F2EFE7;
+      font-size: 1.08rem;
+      padding: 0 18px;
+      outline: none
+    }
+
+    form input:focus {
+      border-color: #FE5D26
+    }
+
+    form button {
+      flex: 0 0 auto;
+      padding: 0 26px;
+      font-size: 1.08rem
+    }
+
+    .done {
+      font-family: 'Instrument Sans', system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 1.35rem;
+      letter-spacing: -.01em;
+      color: #FE5D26;
+      padding: 22px 0
+    }
+
+    .err {
+      margin-top: 12px;
+      font-size: .95rem;
+      color: #ff8a6a
+    }
+
+    /* footer */
+    footer {
+      padding: clamp(36px, 5vw, 52px) clamp(20px, 6vw, 64px) calc(clamp(36px, 5vw, 52px) + env(safe-area-inset-bottom))
+    }
+
+    .foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 28px;
+      align-items: center;
+      font-size: .95rem;
+      color: rgba(242, 239, 231, .5)
+    }
+
+    .foot a {
+      color: rgba(242, 239, 231, .7)
+    }
+
+    .foot .copy {
+      margin-left: auto
+    }
+
+    /* sticky CTA */
+    #sticky {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      padding: 12px clamp(16px, 5vw, 24px) calc(14px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, #0B0B0F 62%, rgba(11, 11, 15, 0));
+      animation: stickUp .28s cubic-bezier(.2, .8, .2, 1)
+    }
+
+    #sticky .cta {
+      width: 100%;
+      border-radius: 12px;
+      padding: 16px
+    }
+
+    @media (max-width:700px) {
+      .grid3 {
+        grid-template-columns: 1fr
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      * {
+        animation: none !important;
+        scroll-behavior: auto !important
+      }
+    }
+  </style>
 </head>
+
 <body>
-<div class="grain"></div>
+  <div class="grain"></div>
 
-<main style="position:relative;z-index:1">
+  <main style="position:relative;z-index:1">
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="wrap">
-      <div class="brand">
-        <img class="mark" src="/site-assets/logo-glow.png" alt="">
-        <img class="word" src="/site-assets/wordmark-orange.svg" alt="choppd">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="brand">
+          <img class="mark" src="/site-assets/logo-glow.png" alt="">
+          <img class="word" src="/site-assets/wordmark-orange.svg" alt="choppd">
+        </div>
+        <div class="hero-body">
+          <h1>Last night: $34 delivered.</h1>
+          <p class="subhead">Tonight: $6, and it&rsquo;s better.</p>
+          <p class="lede">Voice-guided cooking. Like GPS, but for dinner. It talks you through every step, out loud,
+            with your music on.</p>
+          <a class="cta" style="align-self:flex-start"
+            href="https://apps.apple.com/us/app/choppd-cooking-for-beginners/id6790665340" target="_blank"
+            rel="noopener">Join the first 500 &rarr;</a>
+        </div>
+        <div class="scrollhint"><i></i></div>
       </div>
-      <div class="hero-body">
-        <h1>Last night: $34 delivered.</h1>
-        <p class="subhead">Tonight: $6, and it&rsquo;s better.</p>
-        <p class="lede">Voice-guided cooking. Like GPS, but for dinner. It talks you through every step, out loud, with your music on.</p>
-        <button class="cta" style="align-self:flex-start" data-join>Join the first 500 &rarr;</button>
-      </div>
-      <div class="scrollhint"><i></i></div>
-    </div>
-  </section>
+    </section>
 
-  <!-- PROOF STRIP -->
-  <section class="section rule">
-    <div class="wrap grid3">
-      <figure class="proof">
-        <img src="/site-assets/proof-steak.jpg" alt="Sliced pan-seared steak on a plate beside the cast-iron skillet" loading="lazy">
-        <figcaption>
-          <div class="price">$15.03</div>
-          <div class="was">$48 steakhouse</div>
-          <div class="dish">Steak &middot; 14 min</div>
-        </figcaption>
-      </figure>
-      <figure class="proof">
-        <img src="/site-assets/proof-eggs.jpg" alt="Soft scrambled eggs on buttered toast" loading="lazy">
-        <figcaption>
-          <div class="price">$0.73</div>
-          <div class="was">$11 deli sandwich</div>
-          <div class="dish">Eggs that don&rsquo;t suck &middot; 8 min</div>
-        </figcaption>
-      </figure>
-      <figure class="proof">
-        <img src="/site-assets/proof-pasta.jpg" alt="Creamy one-pot rigatoni in the pot it was cooked in" loading="lazy">
-        <figcaption>
-          <div class="price">$5.21</div>
-          <div class="was">$29 delivered</div>
-          <div class="dish">One-pot pasta &middot; 20 min</div>
-        </figcaption>
-      </figure>
-    </div>
-  </section>
+    <!-- PROOF STRIP -->
+    <section class="section rule">
+      <div class="wrap grid3">
+        <figure class="proof">
+          <img src="/site-assets/proof-steak.jpg" alt="Sliced pan-seared steak on a plate beside the cast-iron skillet"
+            loading="lazy">
+          <figcaption>
+            <div class="price">$15.03</div>
+            <div class="was">$48 steakhouse</div>
+            <div class="dish">Steak &middot; 14 min</div>
+          </figcaption>
+        </figure>
+        <figure class="proof">
+          <img src="/site-assets/proof-eggs.jpg" alt="Soft scrambled eggs on buttered toast" loading="lazy">
+          <figcaption>
+            <div class="price">$0.73</div>
+            <div class="was">$11 deli sandwich</div>
+            <div class="dish">Eggs that don&rsquo;t suck &middot; 8 min</div>
+          </figcaption>
+        </figure>
+        <figure class="proof">
+          <img src="/site-assets/proof-pasta.jpg" alt="Creamy one-pot rigatoni in the pot it was cooked in"
+            loading="lazy">
+          <figcaption>
+            <div class="price">$5.21</div>
+            <div class="was">$29 delivered</div>
+            <div class="dish">One-pot pasta &middot; 20 min</div>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
 
-  <!-- THREE PROMISES -->
-  <section class="section rule">
-    <div class="wrap grid3 promises">
-      <div>
-        <h3>Real numbers, every step.</h3>
-        <p>Heat 7 out of 10. Flip at 4 minutes. Never &ldquo;season to taste.&rdquo;</p>
-      </div>
-      <div>
-        <h3>One pan, start to finish.</h3>
-        <p>Stuff you already have. Nothing to look up.</p>
-      </div>
-      <div>
-        <h3>It comes out right.</h3>
-        <p>We check in before every step you could mess up &mdash; so you don&rsquo;t.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- OBJECTION -->
-  <section class="section rule">
-    <div class="wrap">
-      <p class="quote">&ldquo;I genuinely cannot cook.&rdquo;</p>
-      <p class="quote-sub">Good. That&rsquo;s who built this. The founder still can&rsquo;t. That&rsquo;s the point.</p>
-    </div>
-  </section>
-
-  <!-- PRODUCT -->
-  <section class="section rule">
-    <div class="wrap product">
-      <div class="phone">
-        <img src="/site-assets/choppd-cook-screen.png" alt="The Choppd cook screen on a phone" loading="lazy">
-      </div>
-      <div class="product-copy">
-        <h2>You don&rsquo;t read anything.</h2>
-        <div class="rows">
-          <p>It tells you what to do.</p>
-          <p>It waits for you to finish.</p>
-          <p>It checks before anything that could go wrong.</p>
+    <!-- THREE PROMISES -->
+    <section class="section rule">
+      <div class="wrap grid3 promises">
+        <div>
+          <h3>Real numbers, every step.</h3>
+          <p>Heat 7 out of 10. Flip at 4 minutes. Never &ldquo;season to taste.&rdquo;</p>
+        </div>
+        <div>
+          <h3>One pan, start to finish.</h3>
+          <p>Stuff you already have. Nothing to look up.</p>
+        </div>
+        <div>
+          <h3>It comes out right.</h3>
+          <p>We check in before every step you could mess up &mdash; so you don&rsquo;t.</p>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- VIDEO — reveals itself only if the mp4 actually loads. No top border by design. -->
-  <section id="videoSection" class="hidden" style="padding:0 clamp(20px,6vw,64px) clamp(64px,8vw,96px)">
-    <div class="wrap">
-      <div style="max-width:1000px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#141419">
-        <video id="demoVideo" src="/site-assets/choppd-demo.mp4" autoplay muted loop playsinline preload="metadata"
-               style="width:100%;height:100%;object-fit:cover;display:block"></video>
+    <!-- OBJECTION -->
+    <section class="section rule">
+      <div class="wrap">
+        <p class="quote">&ldquo;I genuinely cannot cook.&rdquo;</p>
+        <p class="quote-sub">Good. That&rsquo;s who built this. The founder still can&rsquo;t. That&rsquo;s the point.
+        </p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- FINAL CTA -->
-  <section id="signup" class="section rule">
-    <div class="wrap">
-      <h2>Get in before everyone else.</h2>
-      <p class="lede">First 500 get in free, first. Drop your email, that&rsquo;s it.</p>
+    <!-- PRODUCT -->
+    <section class="section rule">
+      <div class="wrap product">
+        <div class="phone">
+          <img src="/site-assets/choppd-cook-screen.png" alt="The Choppd cook screen on a phone" loading="lazy">
+        </div>
+        <div class="product-copy">
+          <h2>You don&rsquo;t read anything.</h2>
+          <div class="rows">
+            <p>It tells you what to do.</p>
+            <p>It waits for you to finish.</p>
+            <p>It checks before anything that could go wrong.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-      <div id="formDone" class="done hidden">You&rsquo;re on the list. Check your inbox.</div>
+    <!-- VIDEO — reveals itself only if the mp4 actually loads. No top border by design. -->
+    <section id="videoSection" class="hidden" style="padding:0 clamp(20px,6vw,64px) clamp(64px,8vw,96px)">
+      <div class="wrap">
+        <div style="max-width:1000px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#141419">
+          <video id="demoVideo" src="/site-assets/choppd-demo.mp4" autoplay muted loop playsinline preload="metadata"
+            style="width:100%;height:100%;object-fit:cover;display:block"></video>
+        </div>
+      </div>
+    </section>
 
-      <form id="joinForm" novalidate>
-        <input id="email" type="email" required placeholder="you@email.com" autocomplete="email" aria-label="Email address">
-        <button class="cta" id="submitBtn" type="submit">Join the first 500</button>
-      </form>
-      <p id="formError" class="err hidden">That didn&rsquo;t go through — try again in a moment.</p>
-    </div>
-  </section>
+    <!-- FINAL CTA -->
+    <section id="signup" class="section rule">
+      <div class="wrap">
+        <h2>Get in before everyone else.</h2>
+        <p class="lede">First 500 get in free, first. Drop your email, that&rsquo;s it.</p>
 
-  <!-- FOOTER -->
-  <footer class="rule">
-    <div class="wrap foot">
-      <a href="mailto:support@getchoppd.app">support@getchoppd.app</a>
-      <a href="/privacy">Privacy</a>
-      <span class="copy">&copy; 2026 Choppd</span>
-    </div>
-  </footer>
+        <a class="cta" href="https://apps.apple.com/us/app/choppd-cooking-for-beginners/id6790665340" target="_blank"
+          rel="noopener">Get it on the App Store &rarr;</a>
+      </div>
+    </section>
 
-</main>
+    <!-- FOOTER -->
+    <footer class="rule">
+      <div class="wrap foot">
+        <a href="mailto:support@getchoppd.app">support@getchoppd.app</a>
+        <a href="/privacy">Privacy</a>
+        <span class="copy">&copy; 2026 Choppd</span>
+      </div>
+    </footer>
 
-<!-- STICKY CTA -->
-<div id="sticky" class="hidden">
-  <button class="cta" data-join>Join the first 500 &rarr;</button>
-</div>
+  </main>
 
-<script>
-(function(){
-  var submitted=false;
-  var sticky=document.getElementById('sticky');
-  var form=document.getElementById('joinForm');
+  <!-- STICKY CTA -->
+  <div id="sticky" class="hidden">
+    <a class="cta" href="https://apps.apple.com/us/app/choppd-cooking-for-beginners/id6790665340" target="_blank"
+      rel="noopener">Join the first 500 &rarr;</a>
+  </div>
 
-  function jump(){
-    var el=document.getElementById('signup');
-    if(!el) return;
-    window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-12,behavior:'smooth'});
-    var f=document.getElementById('email');
-    if(f&&!submitted) setTimeout(function(){ try{f.focus({preventScroll:true});}catch(e){f.focus();} },420);
-  }
-  Array.prototype.forEach.call(document.querySelectorAll('[data-join]'),function(b){ b.addEventListener('click',jump); });
+  <script>
+    (function () {
+      var sticky = document.getElementById('sticky');
 
-  // sticky CTA: show after the hero, hide once the real signup form is on screen
-  // (a floating CTA over the form it scrolls to is just noise), and for good once joined.
-  var signup=document.getElementById('signup'), ticking=false;
-  function onScroll(){
-    if(ticking) return; ticking=true;
-    requestAnimationFrame(function(){
-      var pastHero=window.scrollY>window.innerHeight*0.72;
-      var nearSignup=signup.getBoundingClientRect().top<window.innerHeight*0.9;
-      sticky.classList.toggle('hidden',submitted||!pastHero||nearSignup);
-      ticking=false;
-    });
-  }
-  window.addEventListener('scroll',onScroll,{passive:true});
+      // sticky CTA: show after the hero, hide once the final App Store CTA is on screen
+      // (a floating CTA over the CTA it duplicates is just noise).
+      var signup = document.getElementById('signup'), ticking = false;
+      function onScroll() {
+        if (ticking) return; ticking = true;
+        requestAnimationFrame(function () {
+          var pastHero = window.scrollY > window.innerHeight * 0.72;
+          var nearSignup = signup.getBoundingClientRect().top < window.innerHeight * 0.9;
+          sticky.classList.toggle('hidden', !pastHero || nearSignup);
+          ticking = false;
+        });
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
 
-  // the demo reveals its section only if the file exists and decodes
-  var v=document.getElementById('demoVideo'), sec=document.getElementById('videoSection');
-  if(v&&sec){
-    var show=function(){ sec.classList.remove('hidden'); };
-    v.addEventListener('loadeddata',show);
-    v.addEventListener('canplay',show);
-    v.addEventListener('error',function(){ sec.classList.add('hidden'); });
-    if(v.readyState>=2) show();
-  }
-
-  // waitlist signup → the PUBLIC unauthenticated endpoint (/api/waitlist, the auth'd
-  // premium list, is a different route — do not point this at it)
-  form.addEventListener('submit',function(e){
-    e.preventDefault();
-    var email=(document.getElementById('email').value||'').trim();
-    if(!email||email.indexOf('@')<0) return;
-    var btn=document.getElementById('submitBtn');
-    btn.disabled=true; btn.textContent='One sec…';
-    document.getElementById('formError').classList.add('hidden');
-    fetch('/api/waitlist/join',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({email:email,source:'landing'})
-    }).then(function(r){
-      if(!r.ok) throw new Error('bad status '+r.status);
-      submitted=true;
-      form.classList.add('hidden');
-      document.getElementById('formError').classList.add('hidden');
-      document.getElementById('formDone').classList.remove('hidden');
-      sticky.classList.add('hidden');
-    }).catch(function(){
-      document.getElementById('formError').classList.remove('hidden');
-      btn.disabled=false; btn.textContent='Join the first 500';
-    });
-  });
-})();
-</script>
+      // the demo reveals its section only if the file exists and decodes
+      var v = document.getElementById('demoVideo'), sec = document.getElementById('videoSection');
+      if (v && sec) {
+        var show = function () { sec.classList.remove('hidden'); };
+        v.addEventListener('loadeddata', show);
+        v.addEventListener('canplay', show);
+        v.addEventListener('error', function () { sec.classList.add('hidden'); });
+        if (v.readyState >= 2) show();
+      }
+    })();
+  </script>
 </body>
+
 </html>

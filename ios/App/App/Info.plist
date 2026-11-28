@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>Choppd</string>
+	<string>Choppd</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -45,18 +45,10 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
-	<!-- The cook plays real audio (Apple Music continuity + the local/ambient track) and the blocking timer
-	     alarm rings, all of which must survive a screen lock. Without `audio` the app SUSPENDS on lock, so the
-	     native alarm timer never fires and playAlarmLoop can't sound in the background (the locked-ring miss).
-	     ⚠️ 2.5.4: this is for GENUINE audible audio (music + the ringing alarm), never a silent keep-alive. -->
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>audio</string>
-	</array>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Choppd listens for commands like "next" so you can cook with messy hands.</string>
+	<string>Choppd listens for commands like &quot;next&quot; so you can cook with messy hands.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Choppd turns your spoken commands like "next" into cooking steps so you never touch the screen mid-cook.</string>
+	<string>Choppd turns your spoken commands like &quot;next&quot; into cooking steps so you never touch the screen mid-cook.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Choppd looks at your fridge to figure out what you can cook.</string>
 	<key>NSAppleMusicUsageDescription</key>
