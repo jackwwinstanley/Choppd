@@ -122,6 +122,9 @@ api.post("/visit", async (req, res) => {
 // in limits.ts, mounted before this router. This is the public landing-page signup.
 const WL_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const wlHits = new Map<string, number[]>();          // ip -> recent request epoch-ms (in-memory; box is single-process)
+// Client IP for the waitlist limit + reviewer audit log. req.ip honors `trust proxy`; never parse
+// X-Forwarded-For by hand, its first entry is whatever the client chose to send.
+const clientIp = (req: { ip?: string }) => req.ip || "unknown";
 const WL_WINDOW_MS = 60_000, WL_MAX = 10;            // 10 requests / minute / IP
 function wlRateLimited(ip: string): boolean {
   const now = Date.now();
@@ -132,8 +135,7 @@ function wlRateLimited(ip: string): boolean {
   return arr.length > WL_MAX;
 }
 api.post("/waitlist/join", async (req, res) => {
-  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.socket.remoteAddress || "unknown";
-  if (wlRateLimited(ip)) return res.status(429).json({ error: "rate-limited" });
+  if (wlRateLimited(clientIp(req))) return res.status(429).json({ error: "rate-limited" });
   const email = String(req.body?.email || "").trim().toLowerCase().slice(0, 254);
   if (!email || !WL_EMAIL_RE.test(email)) return res.status(400).json({ error: "invalid-email" });
   const source = (String(req.body?.source || "").trim().slice(0, 32)) || "landing";
@@ -164,9 +166,6 @@ api.post("/auth/google", async (req, res) => {
 // NO ENUMERATION: the response is identical whether or not the email has an account —
 // a code is issued + emailed for ANY valid address; the account is created only on a
 // valid verify. Per-email resend throttle (1/min + 5/hr) returns the same shape for all.
-// Client IP for the reviewer audit log — same derivation as /waitlist/join, honors `trust proxy`.
-const clientIp = (req: any) =>
-  String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.socket?.remoteAddress || "unknown";
 
 api.post("/auth/request", async (req, res) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
